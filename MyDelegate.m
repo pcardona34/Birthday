@@ -26,23 +26,28 @@
 - (void) showEventsToday: (id)sender
 {
     NSArray *events = [self eventsForToday];
+	 NSMutableString *str = [NSMutableString string]; 
+    
     if ([events count] == 0) {
-        [message setText: _(@"Nobody to celebrate today.")];
-    }else{
-        NSMutableString *str = [NSMutableString string]; 
+    	[str appendString: _(@"Nobody to celebrate today.")];
+        [message setText: str];
+    	}
+
+	else{
         [str appendString: _(@"Today, we celebrate:\n")];  
         
-    for (NSDictionary *event in events) {
-        NSString *name = [event objectForKey:@"name"];
-        NSString *type = [event objectForKey:@"type"];
-        NSString *localized_type = ( [type isEqualToString: @"bd"] ) ? _(@"birthday") : _(@"feast");
+    	for (NSDictionary *event in events) {
+        	NSString *name = [event objectForKey:@"name"];
+           NSString *type = [event objectForKey:@"type"];
+           NSString *localized_type = ( [type isEqualToString: @"bd"] ) 
+           ? _(@"birthday") : _(@"feast");
          
-        [str appendString:@"\n"];
-        [str appendFormat:@"%@ (%@)", name, localized_type];
-      } // end of for
-          
-      [self showMainEvents: str];
-  }
+        	[str appendString:@"\n"];
+           [str appendFormat:@"%@ (%@)", name, localized_type];
+        
+      	} // end of for
+  	}
+	[self showEvents: str];
 }
 
 /* ************************************************************************
@@ -124,29 +129,6 @@
     [myWindow center];
     [myWindow makeKeyAndOrderFront:nil];
 }
-
-- (void) showMainEvents: (NSString *) content
-{
-	//Loading but not visible yet: see gsmarkup
-    [NSBundle loadGSMarkupNamed: @"Main-Window" owner: self];
-    // Min Size of the Window
-    NSSize minSize = [MainWindow minSize];
-    	minSize.width = 400;
-    	minSize.height = 200;
-    	[MainWindow setMinSize:minSize];
-    	
-    [scroll setHasVerticalScroller:YES];
-    [scroll setHasHorizontalScroller:NO];
-    [scroll setDocumentView:message];
-    [message setString: content];
-    [message setEditable: NO];
-      
-    // Centering and displaying
-    [MainWindow center];
-    [MainWindow makeKeyAndOrderFront:nil];
-}
-
-
 
 /* ****************************************************************************
  * eventCountForToday
