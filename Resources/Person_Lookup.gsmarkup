@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<!DOCTYPE gsmarkup>
+<!-- Birthday Window to show events
+(c) 2026 - Patrick Cardona
+An Agnostep Desktop Application
+Under MIT License -->
+<gsmarkup>
+
+  <objects>
+  
+    <window title="Person Lookup" id="mySearchWindow" 
+    width="460" height="100" delegate="#NSOwner">
+    
+    <view>
+    <vbox>
+    <hbox>
+    <label>Name:</label>
+    <textField id="who" />
+    </hbox>
+    <button title="Search" id="search" action="showPerson:" target="#NSOwner" />
+    </vbox>
+    </view>
+    
+   </window>
+   
+  </objects>
+  
+  <connectors>
+   <outlet source="#NSOwner" target="#mySearchWindow" key="mySearchWindow"/>
+   <outlet source="#NSOwner" target="#who" key="who"/>
+   <outlet source="#NSOwner" target="#search" key="search"/>
+  </connectors>
+  
+</gsmarkup>

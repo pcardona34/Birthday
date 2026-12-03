@@ -111,8 +111,7 @@
 
 - (void) showEvents: (NSString *) content
 {
-	 // Loading but not visible yet: see gsmarkup
-    [NSBundle loadGSMarkupNamed: @"Window" owner: self];
+	 [NSBundle loadGSMarkupNamed: @"Window" owner: self];
     // Min Size of the Window
     NSSize minSize = [myWindow minSize];
     	minSize.width = 400;
@@ -517,6 +516,189 @@
 	[NSApp terminate: sender];
 }
 
+/* ****** Person Lookup ******************** */
+- (void) personLookup:(id) sender
+{
+	NSLog(@"Loading Person Lookup Window");
+	[NSBundle loadGSMarkupNamed: @"Person_Lookup" owner: self];
+}
+
+- (void) awakeFromGSMarkup {
+	[mySearchWindow center];
+	[who becomeFirstResponder];
+	[search setEnabled: NO];
+	//observer of who NSTextField
+	[[NSNotificationCenter defaultCenter] addObserver: self
+	selector: @selector( textDidChange: )
+	name: NSControlTextDidChangeNotification
+	object: who]; 	
+}
+
+- (void) textDidChange: (id)sender
+{
+	if ( [[who stringValue] length] > 0 ) {
+		[search setEnabled: YES];
+	}
+	else {
+		[search setEnabled: NO];
+		}	
+}
+
+
+/* ********************************** */
+- (NSArray *) searchPersonByName
+{
+	NSLog(@"Performing the search on Persons by Name");
+	NSString *motif = [who stringValue];
+	NSLog(@"Motif is: %@", motif);
+	[mySearchWindow orderOut: nil];
+	
+    NSString *path = [NSHomeDirectory() stringByAppendingPathComponent:
+                      @"Documents/Private/Birthdays"];
+    NSLog(@"Birthday file path: %@", path);
+    
+    NSError *error = nil;
+    NSString *contents = [NSString stringWithContentsOfFile:path
+                                                  encoding:NSUTF8StringEncoding
+                                                     error:&error];
+    // NSLog(@"Birthday file contents:\n%@", contents);
+
+    if (contents == nil) {
+        NSLog(@"Could not read file: %@", error);
+        return nil;
+    }
+
+    NSArray *lines = [contents componentsSeparatedByCharactersInSet:
+                      [NSCharacterSet newlineCharacterSet]];
+
+    NSMutableArray *events = [NSMutableArray array];
+
+    for (NSString *line in lines) {
+        // NSLog(@"RAW LINE: %@", line);
+        line = [line stringByTrimmingCharactersInSet:
+                [NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        
+        // Ignore blank lines.
+        if ([line length] == 0) {
+            // NSLog(@"Skipped blank line");
+            continue;
+        }
+      
+        // Ignore comment lines.
+        if ([line hasPrefix:@"#"]) {
+            // NSLog(@"Skipped comment line: %@", line);
+            continue;
+        }
+
+        // Separate "Somebody" from "06/10/26 bd # comment".
+        NSRange equalsRange = [line rangeOfString:@"="];
+
+        if (equalsRange.location == NSNotFound) {
+            continue;
+        }
+
+        NSString *name = [line substringToIndex:equalsRange.location];
+
+        NSString *rightSide =
+            [line substringFromIndex:equalsRange.location + 1];
+
+        // Remove the optional comment.
+        NSRange commentRange = [rightSide rangeOfString:@"#"];
+
+        if (commentRange.location != NSNotFound) {
+            rightSide = [rightSide substringToIndex:commentRange.location];
+        }
+
+        rightSide = [rightSide stringByTrimmingCharactersInSet:
+                     [NSCharacterSet whitespaceCharacterSet]];
+
+        // The first whitespace-separated field is the date.
+        NSArray *fields = [rightSide componentsSeparatedByCharactersInSet:
+                           [NSCharacterSet whitespaceCharacterSet]];
+
+        NSString *dateField = nil;
+
+        for (NSString *field in fields) {
+            if ([field length] > 0) {
+                dateField = field;
+                break;
+            }
+        }
+
+        if (dateField == nil) {
+            continue;
+        }
+      
+        BOOL matchesPerson = NO;
+
+        if ([name isEqualToString: motif]) {
+             matchesPerson = YES;
+        }
+
+        if (!matchesPerson) {
+            continue;
+        }
+      
+		NSString *type = @"";
+        if ([fields count] > 1) {
+            for (NSUInteger i = 1; i < [fields count]; i++) {
+                NSString *field = [fields objectAtIndex:i];
+
+                if ([field length] > 0) {
+                    type = field;
+                    break;
+                }
+            }
+        }
+
+        NSDictionary *event =
+            [NSDictionary dictionaryWithObjectsAndKeys:
+             name, @"name",
+             dateField, @"date",
+             type, @"type",
+             line, @"line",
+             nil];
+             
+      NSLog(@"Line: %@ | dateField: %@ | match: %@",
+      line,
+      dateField,
+      matchesPerson ? @"YES" : @"NO");
+      
+
+      [events addObject:event];
+    }
+   return [events count] > 0 ? events : nil;
+}
+
+/* *************************************** */
+- (void) showPerson: (id)sender
+{
+    NSArray *events = [self searchPersonByName];
+	 NSMutableString *str = [NSMutableString string]; 
+    
+    if ([events count] == 0) {
+    	[str appendString: _(@"Nobody matches this name.")];
+        [message setText: str];
+    	}
+
+	else{
+        [str appendString: _(@"Events related:\n")];  
+        
+    	for (NSDictionary *event in events) {
+           NSString *name = [event objectForKey:@"name"];
+           NSString *type = [event objectForKey:@"type"];
+           NSString *localized_type = ( [type isEqualToString: @"bd"] ) 
+           ? _(@"birthday") : _(@"feast");
+           NSString *date = [event objectForKey:@"date"];
+         
+        	[str appendString:@"\n"];
+           [str appendFormat:@"%@ (%@): %@", name, localized_type, date];
+        
+      	} // end of for
+  	}
+	[self showEvents: str];
+}
+
 
 /* ****************************************************************************
  *
@@ -550,7 +732,7 @@
                       userInfo: nil 
                       repeats:YES];
 }
-
+ 
 - (void) dealloc
 {
  [dockTile release];

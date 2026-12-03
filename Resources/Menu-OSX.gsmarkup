@@ -15,6 +15,7 @@ Under MIT License -->
           <menuItem title="Events of the Day..." keyEquivalent="" action="showEvents:" />
           <menuItem title="Events of the Month..." keyEquivalent="" action="showEventsOfTheMonth:" />
           <menuItem title="Events of Next Month..." keyEquivalent="" action="showEventsOfNextMonth:" />
+          <menuItem title="Search By Person..." keyEquivalent="" action="personLookup:" />
         </menu>
           </menuItem>  
           <menuItem title="Quit" keyEquivalent="q" action="terminate:" />

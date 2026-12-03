@@ -26,11 +26,14 @@
 
 @interface MyDelegate : NSObject
 {
- IBOutlet NSWindow *MainWindow;
  IBOutlet NSWindow *myWindow;
  IBOutlet NSScrollView *scroll;
  IBOutlet NSTextView *message;
  IBOutlet NSButton *closer;
+ /* Person Lookup */
+ IBOutlet NSWindow *mySearchWindow;
+ IBOutlet NSTextField *who;
+ IBOutlet NSButton *search;	
  NSDockTile *dockTile;
 }
 
@@ -45,6 +48,10 @@
 - (NSString *) getNextMonth;
 - (NSString *) getCurrentMonth;
 - (void) close: (id) sender;
+- (void) personLookup: (id) sender;
+- (NSArray *) searchPersonByName;
+- (void) showPerson: (id)sender;
+- (void) textDidChange: (id)sender;
 - (void) applicationDidFinishLaunching: (NSNotification *)notification;
 
 @end

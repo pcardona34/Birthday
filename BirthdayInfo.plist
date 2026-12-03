@@ -1,7 +1,7 @@
 {
     ApplicationDescription = "A Birthday Reminder";
     ApplicationName = Birthday;
-    ApplicationRelease = "0.3";
+    ApplicationRelease = "0.4";
     Authors = (
 	"Patrick CARDONA"
     );

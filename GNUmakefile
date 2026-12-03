@@ -1,6 +1,6 @@
 ####################################################
-### A G N o S t e p  -  Desktop - by Patrick Cardona
-### (c) 2026 - pcardona34 @ Github
+### AGNoStep  Applications
+### (c) 2026 Patrick Cardona
 ### Author: Patrick Cardona
 ###
 ### Thanks for the GNUstep Developers Community.
@@ -22,10 +22,10 @@ Birthday_APPLICATION_ICON = Birthday.tiff
 # Resource files
 #
 Birthday_RESOURCE_FILES = \
-Resources/Info-gnustep.plist \
 Resources/Window.gsmarkup \
 Resources/Menu-GNUstep.gsmarkup \
 Resources/Menu-OSX.gsmarkup \
+Resources/Person_Lookup.gsmarkup \
 Resources/Birthday.tiff
 
 #

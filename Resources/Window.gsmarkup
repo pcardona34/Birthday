@@ -8,7 +8,7 @@ Under MIT License -->
 
   <objects>
   
-    <window title="Events" id="myWindow" delegate="#myDelegate">
+    <window title="Events" id="myWindow" delegate="#NSOwner">
     <vbox>
     <scrollView id="scroll">
         <textView id="message" />
