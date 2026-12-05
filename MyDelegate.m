@@ -720,9 +720,8 @@
  NSLog(@"Key window: %@", [NSApp keyWindow]);
  NSLog(@"Main window: %@", [NSApp mainWindow]);
 
- // DockTile was previouly declared in the @interface
- dockTile = [[NSDockTile  alloc] init];
- [dockTile setOwner: NSApp];
+ // Use NSApp's dock tile so its content view is connected to the app icon.
+ dockTile = [[NSApp dockTile] retain];
  [self updateBadge]; // We retrieve the badge state once at startup
 
  // Timer to call Update Badge method every 3600 sec. 
