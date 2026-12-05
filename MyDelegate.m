@@ -23,6 +23,16 @@
 
 @implementation MyDelegate : NSObject 
 
+
+- (instancetype) init {
+	  if ((self = [super init])) 
+    	{        
+      		dockTile = [[NSDockTile alloc] init];
+    		[dockTile setOwner: NSApp];
+      	}    
+    return self;
+}
+
 - (void) showEventsToday: (id)sender
 {
     NSArray *events = [self eventsForToday];
@@ -112,12 +122,7 @@
 - (void) showEvents: (NSString *) content
 {
 	 [NSBundle loadGSMarkupNamed: @"Window" owner: self];
-    // Min Size of the Window
-    NSSize minSize = [myWindow minSize];
-    	minSize.width = 400;
-    	minSize.height = 200;
-    	[myWindow setMinSize:minSize];
-    	
+        	
     [scroll setHasVerticalScroller:YES];
     [scroll setHasHorizontalScroller:NO];
     [scroll setDocumentView:message];
@@ -483,19 +488,25 @@
   NSUInteger count = [self eventCountForToday];
   NSLog(@"Count: %lu", (unsigned long)count);
 
-  NSString *label = nil;
   if (count > 0) {
+  	 NSString *label;
     label = (count > 99)
         ? @"99+"
         : [NSString stringWithFormat:@"%lu", (unsigned long)count];
+          NSLog(@"Setting dock Badge Label with : %@", label);
+    [dockTile setBadgeLabel: label];
+    NSLog(@"Got badge label value: %@", [dockTile badgeLabel]);
+    [dockTile setShowsApplicationBadge: YES];
+    NSLog(@"Status of showsApplicationBadge: %d", 
+                      (int)[dockTile showsApplicationBadge]);
+    [dockTile display];
   }
-  NSLog(@"Setting dock Badge Label with : %@", label);
-  [dockTile setBadgeLabel: label];
-  NSLog(@"Got badge label value: %@", [dockTile badgeLabel]);
-  [dockTile setShowsApplicationBadge: (count > 0)];
-  NSLog(@"Status of showsApplicationBadge: %d", 
-    (int)[dockTile showsApplicationBadge]);
-  [dockTile display];
+	else {
+		[dockTile setBadgeLabel: nil];
+		[dockTile setShowsApplicationBadge: NO];
+		[dockTile display];	
+	}
+  
 }
 
 /* ****************************************************************************
@@ -659,12 +670,11 @@
              line, @"line",
              nil];
              
-      NSLog(@"Line: %@ | dateField: %@ | match: %@",
+      /* NSLog(@"Line: %@ | dateField: %@ | match: %@",
       line,
       dateField,
-      matchesPerson ? @"YES" : @"NO");
+      matchesPerson ? @"YES" : @"NO"); */
       
-
       [events addObject:event];
     }
    return [events count] > 0 ? events : nil;
@@ -709,34 +719,34 @@
 - (void)applicationDidFinishLaunching:(NSNotification *)notification 
 {
  // Diagnosis for Menu:
- NSLog(@"Main menu: %@", [NSApp mainMenu]);
+ /* NSLog(@"Main menu: %@", [NSApp mainMenu]);
  NSLog(@"Main menu items: %lu",
-      (unsigned long)[[[NSApp mainMenu] itemArray] count]);
+      (unsigned long)[[[NSApp mainMenu] itemArray] count]); */
 
- [self showEventsToday: nil];
+ 
  // Diagnosis for Active state again
- NSLog(@"Active: %@",
+ /* NSLog(@"Active: %@",
       [NSApp isActive] ? @"YES" : @"NO");
  NSLog(@"Key window: %@", [NSApp keyWindow]);
- NSLog(@"Main window: %@", [NSApp mainWindow]);
+ NSLog(@"Main window: %@", [NSApp mainWindow]); */
 
- // DockTile was previouly declared in the @interface
- dockTile = [[NSDockTile  alloc] init];
- [dockTile setOwner: NSApp];
+ // DockTile declared in the @interface and initialized with init: see begining of this file
  [self updateBadge]; // We retrieve the badge state once at startup
 
  // Timer to call Update Badge method every 3600 sec. 
- [NSTimer scheduledTimerWithTimeInterval: 3600.0 
+  [NSTimer scheduledTimerWithTimeInterval: 3600.0 
                       target: self
                       selector:@selector(updateBadge)
                       userInfo: nil 
-                      repeats:YES];
+                      repeats:YES];	
+	
+	[self showEventsToday: nil];
 }
  
 - (void) dealloc
 {
- [dockTile release];
- [super dealloc];
+  [dockTile release];
+  [super dealloc];
 }
 
 
